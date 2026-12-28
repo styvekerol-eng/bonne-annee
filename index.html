@@ -1,0 +1,124 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Bonne année 2027</title>
+<meta name="claude:search" content="Une carte de vœux animée pour la nouvelle année 2027. On saisit son prénom pour voir des feux d’artifice, des paillettes et des fleurs, avec du son.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--nuit:#050a1f;--nuit2:#1b1650;--or:#f3cf7a;--or2:#fff3cc;--rose:#e9779f;--texte:#f7f3ea;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(ellipse at 50% 100%,var(--nuit2),var(--nuit) 70%) fixed var(--nuit);color:var(--texte);
+ font-family:"Cormorant Garamond",Georgia,serif;font-size:1.3rem;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:20px}
+#accueil,#carte{width:min(100%,560px);padding:36px 24px;border-radius:28px;background:rgba(14,18,52,.55);
+ border:1px solid rgba(243,207,122,.45);box-shadow:0 0 60px rgba(243,207,122,.14),inset 0 0 0 6px rgba(243,207,122,.07);
+ backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:entre .9s ease-out}
+@keyframes entre{from{opacity:0;transform:scale(.94)}}
+h1,#nom,#an{background:linear-gradient(100deg,var(--or) 20%,var(--or2) 45%,var(--or) 70%) 0 0/200% 100%;
+ -webkit-background-clip:text;background-clip:text;color:transparent;animation:brille 4s linear infinite}
+@keyframes brille{to{background-position:-200% 0}}
+h1{font:400 clamp(2.8rem,12vw,4.8rem)/1.4 "Great Vibes",cursive;margin:0}
+h1::before,h1::after{content:"❀";color:var(--rose);font-size:.45em;margin:0 .3em;vertical-align:middle}
+#nom{font-size:clamp(2rem,8vw,3rem);font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+#an{font-size:clamp(5rem,26vw,9rem);font-weight:700;line-height:1;letter-spacing:.04em;font-variant-numeric:lining-nums}
+p{margin:12px 0}
+input,button{font:inherit;border-radius:40px;padding:12px 26px;border:1px solid var(--or)}
+input{background:rgba(255,255,255,.07);color:var(--texte);text-align:center;width:min(100%,320px)}
+button{background:linear-gradient(135deg,var(--or2),var(--or));color:var(--nuit);font-weight:700;cursor:pointer;margin:6px;transition:transform .2s}
+button:hover{transform:translateY(-2px)}
+#muet{background:transparent;color:var(--or)}
+:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+footer{color:var(--or);font-size:1.1rem}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){#accueil,#carte,h1,#nom,#an{animation:none}}
+</style>
+<canvas id="ciel"></canvas>
+<main>
+ <div id="accueil">
+  <h1>Bonne année</h1>
+  <p><label for="champ">Quel est ton prénom ?</label></p>
+  <p><input id="champ" maxlength="30" autocomplete="off"></p>
+  <button id="ok">Voir ma surprise</button>
+ </div>
+ <div id="carte" hidden>
+  <h1>Bonne année</h1>
+  <div id="nom"></div>
+  <p>Bienvenue en</p>
+  <div id="an">2027</div>
+  <p>De la part de Toka Styve</p>
+  <button id="revoir">Réécouter les vœux</button>
+  <button id="muet">Couper le son</button>
+ </div>
+ <footer>Créé par StyveDev<br>Tél : 673578379</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), cv=$("ciel"), g=cv.getContext("2d");
+const couleurs=["#f3cf7a","#fff3cc","#e9779f","#8fc7ff","#c9a7ff"];
+const hasard=(a,b)=>a+Math.random()*(b-a), choix=()=>couleurs[Math.random()*couleurs.length|0];
+let L,H,fete=false,audio,son=true,prenom="",t=0,etincelles=[];
+function taille(){L=cv.width=innerWidth;H=cv.height=innerHeight}
+addEventListener("resize",taille);taille();
+const paillettes=Array.from({length:90},()=>({x:hasard(0,L),y:hasard(0,H),v:hasard(.4,1.6),r:hasard(1,3),c:choix()}));
+
+function boom(){
+ if(!audio||!son)return;
+ const n=audio.sampleRate, b=audio.createBuffer(1,n,n), d=b.getChannelData(0);
+ for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-5*i/n)+(Math.random()<.002?hasard(-.6,.6):0);
+ const s=audio.createBufferSource(), f=audio.createBiquadFilter();
+ f.type="lowpass";f.frequency.value=1200;s.buffer=b;s.connect(f).connect(audio.destination);s.start();
+}
+function melodie(){
+ [523,659,784,659,880,784,659,587,523,659,784,1047].forEach((f,i)=>{
+  const o=audio.createOscillator(), v=audio.createGain(), d=audio.currentTime+i*.4;
+  o.frequency.value=f;v.gain.setValueAtTime(.12,d);v.gain.exponentialRampToValueAtTime(.001,d+.39);
+  o.connect(v).connect(audio.destination);o.start(d);o.stop(d+.4);
+ });
+}
+function voix(){
+ if(!("speechSynthesis" in window)||!son)return;
+ speechSynthesis.cancel();
+ const p=new SpeechSynthesisUtterance(`Bonne année, ${prenom} ! Bonne année, ${prenom} ! Bienvenue en 2027, de la part de Toka Styve !`);
+ p.lang="fr-FR";p.rate=.85;p.pitch=1.3;speechSynthesis.speak(p);
+}
+function exploser(){
+ const x=hasard(L*.1,L*.9), y=hasard(H*.1,H*.5), c=choix();
+ for(let i=0;i<60;i++){const a=i*Math.PI/30, v=hasard(1,5);
+  etincelles.push({x,y,dx:v*Math.cos(a),dy:v*Math.sin(a),vie:hasard(35,65),c});}
+ boom();
+}
+function celebrer(){
+ if(son){audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();melodie();voix();}
+}
+function valider(){
+ prenom=$("champ").value.trim();
+ if(!prenom){$("champ").focus();return}
+ $("nom").textContent=prenom;$("accueil").hidden=true;$("carte").hidden=false;fete=true;
+ celebrer();exploser();
+}
+$("ok").onclick=valider;
+$("champ").onkeydown=e=>{if(e.key==="Enter")valider()};
+$("revoir").onclick=celebrer;
+$("muet").onclick=()=>{son=!son;$("muet").textContent=son?"Couper le son":"Remettre le son";
+ if(!son&&"speechSynthesis" in window)speechSynthesis.cancel()};
+
+function anime(){
+ g.clearRect(0,0,L,H);t++;
+ for(const p of paillettes){
+  p.y=(p.y+p.v)%H;g.fillStyle=p.c;g.globalAlpha=.4+.6*Math.abs(Math.sin(t/12+p.x));
+  g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill();
+ }
+ if(fete&&t%40===0)exploser();
+ etincelles=etincelles.filter(e=>e.vie>0);
+ for(const e of etincelles){
+  e.x+=e.dx;e.y+=e.dy;e.dx*=.97;e.dy=e.dy*.97+.05;e.vie--;
+  g.globalAlpha=Math.max(0,e.vie/50);g.strokeStyle=e.c;g.lineWidth=2;
+  g.beginPath();g.moveTo(e.x,e.y);g.lineTo(e.x-e.dx*3,e.y-e.dy*3);g.stroke();
+ }
+ g.globalAlpha=1;requestAnimationFrame(anime);
+}
+anime();
+</script>
+
+</body></html>
